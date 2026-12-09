@@ -14,8 +14,8 @@ dist/
 *.local
 
 # Runtime data
-data/
 backend/data/uploads/
+algorithm/chromadb/
 
 # IDE
 .idea/

@@ -1,6 +1,6 @@
 # MyRAG
 
-基于 React、FastAPI、MySQL 和 Chroma 的通用知识库问答系统。前端、业务后端和算法服务可独立部署。
+基于 React、FastAPI、LlamaIndex、MySQL 和 Chroma 的通用知识库问答系统。前端、业务后端和算法服务可独立部署。
 
 ## 功能
 
@@ -8,8 +8,8 @@
 - PDF、DOCX、TXT、Markdown 上传、解析、分块和异步索引；原文件按知识库 ID、文档 UUID 分目录保存并保留原文件名
 - 文档状态、失败原因、删除及重新索引
 - 单库或跨库检索、Top K、相似度阈值配置
-- OpenAI 兼容生成与 Embedding 接口
-- Jina 兼容 Rerank，失败时自动降级为向量排序
+- 基于 LlamaIndex 的文档节点、字符分块、向量索引和检索，生成与 Embedding 使用 OpenAI 兼容接口
+- Rerank，失败时自动降级为向量排序
 - 多轮问题改写、SSE 流式回答、引用原文
 - 会话新建、重命名、删除及历史持久化
 - 无可靠检索结果时拒答

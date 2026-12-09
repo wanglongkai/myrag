@@ -1,9 +1,12 @@
 import re
+import uuid
 from io import BytesIO
 from pathlib import Path
 
-from docx import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from docx import Document as DocxDocument
+from llama_index.core import Document
+from llama_index.core.node_parser import SentenceSplitter
+from llama_index.core.schema import TextNode
 from pypdf import PdfReader
 
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md"}
@@ -36,15 +39,40 @@ def parse_document(filename: str, data: bytes) -> str:
     return text
 
 
-def split_text(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
-    splitter = RecursiveCharacterTextSplitter(
+def create_nodes(
+    text: str,
+    knowledge_base_id: str,
+    document_id: str,
+    document_name: str,
+    chunk_size: int,
+    chunk_overlap: int,
+) -> list[TextNode]:
+    document = Document(id_=document_id, text=text)
+    splitter = SentenceSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
-        separators=["\n\n", "\n", "。", "！", "？", ". ", " ", ""],
-        length_function=len,
-        is_separator_regex=False,
+        tokenizer=list,
+        include_metadata=False,
+        include_prev_next_rel=False,
     )
-    return [chunk.strip() for chunk in splitter.split_text(text) if chunk.strip()]
+    result: list[TextNode] = []
+    for node in splitter.get_nodes_from_documents([document], show_progress=False):
+        content = node.get_content().strip()
+        if not content:
+            continue
+        chunk_index = len(result)
+        node.text = content
+        node.id_ = str(uuid.uuid5(uuid.NAMESPACE_URL, f"myrag:{document_id}:{chunk_index}"))
+        node.metadata.update(
+            {
+                "knowledge_base_id": knowledge_base_id,
+                "document_id": document_id,
+                "document_name": document_name,
+                "chunk_index": chunk_index,
+            }
+        )
+        result.append(node)
+    return result
 
 
 def _parse_pdf(data: bytes) -> str:
@@ -56,7 +84,7 @@ def _parse_pdf(data: bytes) -> str:
 
 
 def _parse_docx(data: bytes) -> str:
-    document = Document(BytesIO(data))
+    document = DocxDocument(BytesIO(data))
     parts = [paragraph.text for paragraph in document.paragraphs]
     for table in document.tables:
         for row in table.rows:
