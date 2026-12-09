@@ -7,23 +7,23 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "MyRAG Algorithm Service"
-    chroma_host: str = "localhost"
+    chroma_host: str
     chroma_port: int = 8100
     chroma_ssl: bool = False
-    chroma_tenant: str = "default_tenant"
-    chroma_database: str = "default_database"
+    chroma_tenant: str
+    chroma_database: str
 
-    openai_api_key: str = ""
-    openai_base_url: str = "https://api.openai.com/v1"
-    openai_model: str = "gpt-4o-mini"
+    openai_api_key: str
+    openai_base_url: str
+    openai_model: str
     embedding_api_key: str = ""
     embedding_base_url: str = ""
-    embedding_model: str = "text-embedding-3-small"
+    embedding_model: str
     embedding_batch_size: int = 32
 
     rerank_api_key: str = ""
     rerank_base_url: str = ""
-    rerank_model: str = "jina-reranker-v2-base-multilingual"
+    rerank_model: str
 
     request_timeout: float = 120.0
     default_chunk_size: int = 500

@@ -23,6 +23,7 @@ import {
     Typography,
 } from 'antd';
 import { chatApi, knowledgeBaseApi, messageFromError, streamChat } from '../api';
+import MarkdownContent from '../components/MarkdownContent';
 import type {
     ChatMessage,
     ChatSession,
@@ -359,7 +360,11 @@ export default function ChatPage() {
                                 <div className="message-body">
                                     {item.role === 'assistant' && <div className="message-role">MyRAG 智能助手</div>}
                                     <div className="message-content">
-                                        {item.content || (streaming ? <Spin size="small" /> : '')}
+                                        {item.role === 'assistant' && item.content ? (
+                                            <MarkdownContent content={item.content} />
+                                        ) : (
+                                            item.content || (streaming ? <Spin size="small" /> : '')
+                                        )}
                                     </div>
                                     {item.role === 'assistant' && citationPanel(item.citations)}
                                 </div>

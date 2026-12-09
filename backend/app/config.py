@@ -8,12 +8,12 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "MyRAG Backend"
-    database_url: str = "mysql+pymysql://myrag:myrag@localhost:3306/myrag?charset=utf8mb4"
-    algorithm_base_url: str = "http://localhost:8001"
+    database_url: str
+    algorithm_base_url: str
     algorithm_timeout: float = 300.0
-    upload_dir: str = "./data/uploads"
+    upload_dir: str
     max_file_size_mb: int = 50
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str
 
     @property
     def upload_path(self) -> Path:
