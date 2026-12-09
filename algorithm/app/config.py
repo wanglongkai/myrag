@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     app_name: str = "MyRAG Algorithm Service"
     chroma_host: str = "localhost"
-    chroma_port: int = 8000
+    chroma_port: int = 8100
     chroma_ssl: bool = False
     chroma_tenant: str = "default_tenant"
     chroma_database: str = "default_database"

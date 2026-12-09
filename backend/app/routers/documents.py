@@ -44,14 +44,17 @@ async def upload_document(
     knowledge_base = db.get(KnowledgeBase, knowledge_base_id)
     if not knowledge_base:
         raise HTTPException(status_code=404, detail="知识库不存在")
-    filename = Path(file.filename or "").name
+    filename = Path((file.filename or "").replace("\\", "/")).name.strip()
     extension = Path(filename).suffix.lower()
     if extension not in SUPPORTED_EXTENSIONS:
         raise HTTPException(status_code=400, detail="仅支持 PDF、DOCX、TXT、Markdown 文件")
+    if len(filename) > 255:
+        raise HTTPException(status_code=400, detail="文件名不能超过 255 个字符")
 
-    directory = settings.upload_path / knowledge_base_id
+    document_id = str(uuid.uuid4())
+    directory = settings.upload_path / knowledge_base_id / document_id
     directory.mkdir(parents=True, exist_ok=True)
-    file_path = directory / f"{uuid.uuid4()}{extension}"
+    file_path = directory / filename
     max_bytes = settings.max_file_size_mb * 1024 * 1024
     size = 0
     try:
@@ -72,6 +75,7 @@ async def upload_document(
         raise HTTPException(status_code=400, detail="不能上传空文件")
 
     document = Document(
+        id=document_id,
         knowledge_base_id=knowledge_base_id,
         filename=filename,
         file_path=str(file_path),
